@@ -1,32 +1,38 @@
+import app from "./app.js";
 import cluster from "node:cluster";
 import os from "node:os";
-import app from "./app.js";
 
-const numCPUs = os.availableParallelism();
 const port = process.env.PORT || 8080;
 
+// Use the Node.js cluster API to start one worker per available CPU
 if (cluster.isPrimary) {
-  console.log(`Primary process ${process.pid} is running`);
-  console.log(`Starting ${numCPUs} workers`);
 
-  // Create one worker per available CPU core
-  for (let i = 0; i < numCPUs; i++) {
+  const numWorkers = os.availableParallelism();
+
+  console.log(`Starting ${numWorkers} workers`);
+
+  for (let i = 0; i < numWorkers; i++) {
     cluster.fork();
   }
 
-  // Restart workers if they exit unexpectedly
   cluster.on("exit", (worker, code, signal) => {
-    console.log(`Worker ${worker.process.pid} exited`);
+    console.log(
+      `Worker ${worker.process.pid} exited with code '${code}' and signal '${signal}'`
+    );
 
     if (!worker.exitedAfterDisconnect) {
-      console.log("Starting a replacement worker...");
+      console.log(
+        `Restarting worker ${worker.process.pid}, as it looks like its exit was unintentional`
+      );
+
       cluster.fork();
     }
   });
 
 } else {
-  // Each worker runs the Express application
+
   app.listen(port, () => {
     console.log(`Worker ${process.pid} listening on port ${port}`);
   });
+
 }
