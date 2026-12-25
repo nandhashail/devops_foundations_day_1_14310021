@@ -15,9 +15,21 @@ spec:
       containers:
         - name: vervium-cloud-ai
           image: vervium-cloud-ai:v1
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           env:
             - name: NODE_ENV
               value: production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vervium-cloud-ai-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: vervium-cloud-ai
+  ports:
+    - port: 8080
+      targetPort: 8080
