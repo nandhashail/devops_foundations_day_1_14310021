@@ -50,6 +50,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: vervium-cloudai-service
+                name: vervium-cloud-ai
                 port:
                   number: 80
