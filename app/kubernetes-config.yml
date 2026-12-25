@@ -14,22 +14,21 @@ spec:
     spec:
       containers:
         - name: vervium-cloud-ai
-          image: vervium-cloud-ai:v1
-          imagePullPolicy: IfNotPresent
+          image: 654654323207.dkr.ecr.eu-central-1.amazonaws.com/vervium-cloud-ai:v1
           ports:
             - containerPort: 8080
-          env:
-            - name: NODE_ENV
-              value: production
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: vervium-cloud-ai-service
+  name: vervium-cloud-ai
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
 spec:
   type: LoadBalancer
   selector:
     app: vervium-cloud-ai
   ports:
-    - port: 8080
+    - port: 80
       targetPort: 8080
+      protocol: TCP
